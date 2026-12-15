@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { db, type Catalog, type Product, type Collection, type Brand } from "@/lib/db/schema";
+import { db, type Catalog, type Product, type Brand } from "@/lib/db/schema";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Search, Heart, GitCompare, MessageSquare } from "lucide-react";
 import { fmtPrice } from "@/lib/utils";
@@ -28,12 +28,11 @@ export default function ShowroomPage() {
   }, [slug]);
 
   const products = useLiveQuery(
-    () => cat ? db.products.where("brandId").equals(cat.brandId).equals("active").toArray() : [],
-    [cat]
-  ) || [];
-
-  const collections = useLiveQuery(
-    () => cat ? db.collections.where("brandId").equals(cat.brandId).equals("active").toArray() : [],
+    async () => {
+      if (!cat) return [];
+      const all = await db.products.where("brandId").equals(cat.brandId).toArray();
+      return all.filter((p) => p.status === "active");
+    },
     [cat]
   ) || [];
 
@@ -53,12 +52,10 @@ export default function ShowroomPage() {
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-40 backdrop-blur bg-gallery/85 border-b hairline">
+      <header className="sticky top-0 z-40 glass border-b hairline">
         <div className="container-editorial h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <span className="font-editorial text-xl">{brand?.name || "Showroom"}</span>
-          </div>
-          <nav className="hidden md:flex items-center gap-6 text-sm">
+          <span className="font-editorial text-lg sm:text-xl">{brand?.name || "Showroom"}</span>
+          <nav className="hidden md:flex items-center gap-4 text-sm">
             <Link href={`/showroom/${slug}/favorites`} className="hover:text-accent transition inline-flex items-center gap-1.5">
               <Heart className="w-4 h-4" /> Sevimlilar
             </Link>
@@ -72,16 +69,14 @@ export default function ShowroomPage() {
         </div>
       </header>
 
-      {/* Hero */}
-      <section className="container-editorial py-12 sm:py-16 text-center">
+      <section className="container-editorial py-10 sm:py-16 text-center">
         <p className="eyebrow mb-4">Digital Showroom</p>
-        <h1 className="font-editorial text-4xl sm:text-6xl md:text-7xl leading-tight mb-6">
+        <h1 className="font-editorial text-3xl sm:text-5xl md:text-6xl leading-tight mb-5 sm:mb-6">
           {cat.title}
         </h1>
-        <p className="text-ink-muted max-w-2xl mx-auto">{cat.description || brand?.description}</p>
+        <p className="text-ink-muted max-w-2xl mx-auto text-sm sm:text-base">{cat.description || brand?.description}</p>
       </section>
 
-      {/* Filters */}
       <section className="container-editorial pb-8">
         <div className="flex flex-wrap gap-3">
           <div className="relative flex-1 min-w-[200px]">
@@ -90,7 +85,7 @@ export default function ShowroomPage() {
               placeholder="Mahsulot qidirish..."
               className="w-full surface rounded pl-10 pr-3 py-2.5 bg-transparent outline-none text-sm" />
           </div>
-          <div className="flex gap-2 overflow-x-auto">
+          <div className="flex gap-2 overflow-x-auto w-full sm:w-auto">
             <button onClick={() => setCatFilter("all")}
               className={`px-4 py-2 text-sm rounded whitespace-nowrap transition ${
                 catFilter === "all" ? "bg-accent text-gallery" : "surface"
@@ -105,23 +100,21 @@ export default function ShowroomPage() {
         </div>
       </section>
 
-      {/* Products */}
       <section className="container-editorial pb-20">
         {filtered.length === 0 ? (
           <div className="text-center py-20 text-ink-muted">
             <p className="font-editorial text-2xl mb-2">Hech narsa topilmadi</p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
             {filtered.map((p) => (
-              <Link key={p.id} href={`/showroom/${slug}/product/${p.id}`}
-                className="group block">
+              <Link key={p.id} href={`/showroom/${slug}/product/${p.id}`} className="group block">
                 <div className="aspect-[4/5] overflow-hidden rounded bg-line/30">
                   <img src={p.images[0]} alt={p.name.uz || ""}
                     className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
                 </div>
                 <div className="mt-3">
-                  <p className="font-editorial text-lg truncate">{p.name.uz || p.sku}</p>
+                  <p className="font-editorial text-base sm:text-lg truncate">{p.name.uz || p.sku}</p>
                   <p className="text-xs text-ink-muted">{p.sku}</p>
                   <p className="mt-1 font-medium text-sm">{fmtPrice(p.basePrice, p.currency)}</p>
                 </div>

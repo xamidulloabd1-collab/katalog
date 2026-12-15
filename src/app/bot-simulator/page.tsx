@@ -1,12 +1,12 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
-import { db, uid, type Product } from "@/lib/db/schema";
+import { db, type Product } from "@/lib/db/schema";
 import { ensureBrand } from "@/lib/db/seed";
 import { useWorkspace } from "@/lib/store/workspace";
 import { fmtPrice } from "@/lib/utils";
 import { Send, Bot } from "lucide-react";
 
-interface Msg { role: "bot" | "user"; text: string; productId?: string; }
+interface Msg { role: "bot" | "user"; text: string; }
 
 export default function BotSimulatorPage() {
   const { activeBrandId } = useWorkspace();
@@ -21,8 +21,8 @@ export default function BotSimulatorPage() {
     (async () => {
       let bid = activeBrandId;
       if (!bid) bid = await ensureBrand();
-      const ps = await db.products.where("brandId").equals(bid).equals("active").toArray();
-      setProducts(ps);
+      const all = await db.products.where("brandId").equals(bid).toArray();
+      setProducts(all.filter((p) => p.status === "active"));
     })();
   }, [activeBrandId]);
 
@@ -69,7 +69,6 @@ export default function BotSimulatorPage() {
       return { text: "Biz bilan bog‘lanish: +998 90 000 00 00" };
     }
 
-    // Fallback: search
     const found = products.filter((p) =>
       Object.values(p.name).join(" ").toLowerCase().includes(q)
     );
@@ -106,9 +105,7 @@ export default function BotSimulatorPage() {
         {messages.map((m, i) => (
           <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
             <div className={`max-w-[80%] px-4 py-2.5 rounded-2xl text-sm whitespace-pre-line ${
-              m.role === "user"
-                ? "bg-accent text-gallery rounded-br-sm"
-                : "surface rounded-bl-sm"
+              m.role === "user" ? "bg-accent text-gallery rounded-br-sm" : "surface rounded-bl-sm"
             }`}>
               {m.text}
             </div>
@@ -119,7 +116,7 @@ export default function BotSimulatorPage() {
       <div className="p-4 border-t hairline bg-surface">
         <div className="flex gap-2 mb-2 overflow-x-auto">
           {["/catalog", "/categories", "/help"].map((cmd) => (
-            <button key={cmd} onClick={() => { setInput(cmd); }}
+            <button key={cmd} onClick={() => setInput(cmd)}
               className="text-xs px-3 py-1.5 rounded border border-line hover:border-accent whitespace-nowrap">
               {cmd}
             </button>

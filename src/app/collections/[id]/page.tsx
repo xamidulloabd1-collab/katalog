@@ -1,7 +1,7 @@
 "use client";
 import { useParams } from "next/navigation";
 import { useState, useEffect } from "react";
-import { db, type Collection, type Product } from "@/lib/db/schema";
+import { db, type Collection } from "@/lib/db/schema";
 import { useLiveQuery } from "dexie-react-hooks";
 import { toast } from "sonner";
 import Link from "next/link";
@@ -55,17 +55,17 @@ export default function CollectionDetailPage() {
   if (!col) return <div className="container-editorial py-12 text-ink-muted">Yuklanmoqda...</div>;
 
   return (
-    <div className="container-editorial py-8">
+    <div className="container-editorial py-6 sm:py-8">
       <Link href="/collections" className="inline-flex items-center gap-2 text-sm text-ink-muted hover:text-accent mb-6">
         <ArrowLeft className="w-4 h-4" /> Kolleksiyalarga qaytish
       </Link>
 
-      <div className="grid lg:grid-cols-3 gap-8">
+      <div className="grid lg:grid-cols-3 gap-6 lg:gap-8">
         <div className="lg:col-span-2 space-y-6">
           <div>
             <p className="eyebrow mb-2">Kolleksiya</p>
             <input value={name} onChange={(e) => setName(e.target.value)}
-              className="font-editorial text-4xl sm:text-5xl bg-transparent outline-none w-full border-b border-line pb-2" />
+              className="font-editorial text-3xl sm:text-4xl md:text-5xl bg-transparent outline-none w-full border-b border-line pb-2" />
           </div>
           <div>
             <label className="eyebrow block mb-2">Hikoya</label>
@@ -82,9 +82,9 @@ export default function CollectionDetailPage() {
               <div className="grid sm:grid-cols-2 gap-3">
                 {inCol.map((p) => (
                   <div key={p.id} className="surface rounded p-3 flex items-center gap-3">
-                    <img src={p.images[0]} alt="" className="w-16 h-16 rounded object-cover" />
+                    <img src={p.images[0]} alt="" className="w-14 h-14 sm:w-16 sm:h-16 rounded object-cover" />
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium truncate">{p.name.uz || p.sku}</p>
+                      <p className="font-medium truncate text-sm sm:text-base">{p.name.uz || p.sku}</p>
                       <p className="text-xs text-ink-muted">{p.sku}</p>
                     </div>
                     <button onClick={() => removeProduct(p.id)} className="p-1.5 hover:text-red-600">
@@ -98,7 +98,7 @@ export default function CollectionDetailPage() {
         </div>
 
         <div className="lg:col-span-1">
-          <div className="surface rounded p-4 sticky top-20">
+          <div className="surface rounded p-4 lg:sticky lg:top-20">
             <p className="eyebrow mb-3">Qo‘shish mumkin</p>
             <div className="space-y-2 max-h-[500px] overflow-y-auto">
               {available.length === 0 ? (

@@ -39,7 +39,11 @@ export default function StudioPage() {
   }, [id]);
 
   const products = useLiveQuery(
-    () => cat ? db.products.where("brandId").equals(cat.brandId).equals("active").toArray() : [],
+    async () => {
+      if (!cat) return [];
+      const all = await db.products.where("brandId").equals(cat.brandId).toArray();
+      return all.filter((p) => p.status === "active");
+    },
     [cat]
   ) || [];
 
